@@ -1,0 +1,10 @@
+{
+  "id": "seed-map",
+  "name": "种子地图",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "author": "CMC",
+  "description": "离线渲染生物群系与结构位置，支持 15 个 Java 版本、三个维度、2-32 格粒度缩放",
+  "entryClass": "com.cmc.plugin.seedmap.SeedMapPlugin",
+  "minLauncherVersion": 0
+}

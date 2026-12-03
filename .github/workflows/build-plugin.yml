@@ -1,0 +1,72 @@
+name: Build plugins
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Build plugin packages
+        run: |
+          set -e
+          chmod +x gradlew
+          PLUGINS="seed-map"
+          for name in $PLUGINS; do
+            ./gradlew ":$name:assembleRelease" --no-daemon --stacktrace
+          done
+          mkdir -p dist
+          for name in $PLUGINS; do
+            CLASSES="$name/build/tmp/kotlin-classes/release"
+            rm -f "$CLASSES/com/cmc/launcher/game/plugin/host/CmcPlugin.class"
+            rm -f "$CLASSES/com/cmc/launcher/game/plugin/host/CmcPlugin\$DefaultImpls.class"
+            D8=$(ls "$ANDROID_HOME"/build-tools/*/d8 2>/dev/null | head -1)
+            rm -rf dexwork pack
+            mkdir -p dexwork pack
+            "$D8" --release --min-api 26 --output dexwork $(find "$CLASSES" -name '*.class')
+            mv dexwork/classes.dex pack/plugin.dex
+            cp "$name/manifest.json" pack/manifest.json
+            (cd pack && zip -r "../dist/$name.zip" .)
+            unzip -l "dist/$name.zip"
+          done
+          ls -l dist
+
+      - name: Upload plugin packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: cmc-plugins
+          path: dist/*.zip
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: plugins-latest
+          name: Plugins latest
+          files: dist/*.zip
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
