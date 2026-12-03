@@ -233,7 +233,7 @@ private class SeedMapPanel(private val context: Context) {
 
     private fun invokeIntArray(name: String, vararg args: Int): IntArray? = runCatching {
         val types = Array(args.size) { Int::class.javaPrimitiveType!! }
-        bridge!!.getMethod(name, *types).invoke(null, *args) as IntArray
+        bridge!!.getMethod(name, *types).invoke(null, *args.toTypedArray()) as IntArray
     }.getOrNull()
 
     private fun invokeNextScale(current: Int, up: Boolean): Int = runCatching {
