@@ -47,7 +47,6 @@ jobs:
             rm -rf cls dexwork pack
             mkdir -p cls dexwork pack
             unzip -o "$AAR" classes.jar -d cls
-            zip -d cls/classes.jar 'com/cmc/launcher/game/plugin/host/CmcPlugin*' > /dev/null || true
             D8=$(ls "$ANDROID_HOME"/build-tools/*/d8 2>/dev/null | head -1)
             "$D8" --release --min-api 26 --output dexwork cls/classes.jar
             mv dexwork/classes.dex pack/plugin.dex
