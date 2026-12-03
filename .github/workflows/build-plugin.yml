@@ -39,7 +39,7 @@ jobs:
           chmod +x gradlew
           PLUGINS="seed-map"
           for name in $PLUGINS; do
-            ./gradlew ":$name:assembleRelease" --no-daemon --stacktrace
+            ./gradlew ":$name:assembleRelease" ":$name:copyRuntimeLibs" --no-daemon --stacktrace
           done
           mkdir -p dist
           for name in $PLUGINS; do
@@ -48,7 +48,7 @@ jobs:
             mkdir -p cls dexwork pack
             unzip -o "$AAR" classes.jar -d cls
             D8=$(ls "$ANDROID_HOME"/build-tools/*/d8 2>/dev/null | head -1)
-            "$D8" --release --min-api 26 --output dexwork cls/classes.jar
+            "$D8" --release --min-api 26 --output dexwork cls/classes.jar "$name"/build/plugin-libs/*.jar
             mv dexwork/classes.dex pack/plugin.dex
             cp "$name/manifest.json" pack/manifest.json
             (cd pack && zip -r "../dist/$name.zip" .)

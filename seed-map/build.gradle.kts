@@ -15,3 +15,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+tasks.register<Copy>("copyRuntimeLibs") {
+    from(configurations.named("releaseRuntimeClasspath"))
+    into(layout.buildDirectory.dir("plugin-libs"))
+}
