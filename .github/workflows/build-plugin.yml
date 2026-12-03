@@ -41,13 +41,13 @@ jobs:
           done
           mkdir -p dist
           for name in $PLUGINS; do
-            CLASSES="$name/build/tmp/kotlin-classes/release"
-            rm -f "$CLASSES/com/cmc/launcher/game/plugin/host/CmcPlugin.class"
-            rm -f "$CLASSES/com/cmc/launcher/game/plugin/host/CmcPlugin\$DefaultImpls.class"
+            AAR="$name/build/outputs/aar/$name-release.aar"
+            rm -rf cls dexwork pack
+            mkdir -p cls dexwork pack
+            unzip -o "$AAR" classes.jar -d cls
+            zip -d cls/classes.jar 'com/cmc/launcher/game/plugin/host/CmcPlugin*' > /dev/null || true
             D8=$(ls "$ANDROID_HOME"/build-tools/*/d8 2>/dev/null | head -1)
-            rm -rf dexwork pack
-            mkdir -p dexwork pack
-            "$D8" --release --min-api 26 --output dexwork $(find "$CLASSES" -name '*.class')
+            "$D8" --release --min-api 26 --output dexwork cls/classes.jar
             mv dexwork/classes.dex pack/plugin.dex
             cp "$name/manifest.json" pack/manifest.json
             (cd pack && zip -r "../dist/$name.zip" .)
